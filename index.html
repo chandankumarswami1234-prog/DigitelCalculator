@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131f">
+<title>Nova — Scientific Calculator</title>
+<style>
+:root{color-scheme:dark;--bg:#0e111a;--panel:#171b27;--panel2:#1e2332;--line:#2b3142;--text:#f4f5fb;--muted:#9299ad;--accent:#a4f06a;--accent2:#80c950;--blue:#90a7ff;--danger:#ff8f9b;--shadow:0 30px 80px #0006}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#27304b 0%,transparent 52%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:28px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;transition:transform .12s,background .15s,color .15s}button:active{transform:scale(.96)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{width:min(100%,430px)}.brand{display:flex;justify-content:space-between;align-items:center;margin:0 3px 15px}.logo{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;letter-spacing:.14em}.mark{width:30px;height:30px;background:var(--accent);color:#172014;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:18px;letter-spacing:0}.tag{color:var(--muted);font-size:12px;letter-spacing:.04em}
+.calculator{border:1px solid #ffffff12;background:linear-gradient(145deg,#1a1e2b,#141722);border-radius:25px;box-shadow:var(--shadow);padding:19px}
+.topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.mode{display:flex;gap:5px;background:#0e111a99;padding:4px;border:1px solid var(--line);border-radius:11px}.mode button{font-size:11px;letter-spacing:.08em;color:var(--muted);background:transparent;padding:7px 11px;border-radius:8px}.mode button.active{color:#15200f;background:var(--accent);font-weight:800}.iconbtn{width:34px;height:34px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:10px;font-size:16px}
+.display{height:132px;border:1px solid #ffffff0a;border-radius:17px;background:linear-gradient(135deg,#11141e,#171b27);padding:14px 17px 15px;margin-bottom:14px;display:flex;flex-direction:column;justify-content:flex-end;text-align:right;overflow:hidden}
+.expression{height:27px;color:var(--muted);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.result{font-size:clamp(32px,9vw,43px);line-height:1.2;font-weight:550;letter-spacing:-.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.result.error{color:var(--danger);font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.key{height:49px;border-radius:12px;background:var(--panel2);color:#dfe2ed;font-size:15px;font-weight:550}.key:hover{background:#292f42}.key.fn{color:var(--blue);font-size:13px}.key.op{color:var(--accent);background:#252d25}.key.op:hover{background:#303b2e}.key.utility{background:#292337;color:#c6b2ff;font-size:13px}.key.clear{color:var(--danger);background:#33222a}.key.equals{background:var(--accent);color:#182012;font-size:20px;font-weight:800}.key.equals:hover{background:#b4f785}.key.zero{grid-column:span 2}
+.footer{display:flex;justify-content:space-between;align-items:center;margin:13px 3px 0;color:var(--muted);font-size:11px}.hint kbd{border:1px solid var(--line);background:var(--panel);padding:2px 5px;border-radius:5px;color:#c4c8d5;font:10px ui-monospace,monospace}
+.history{margin-top:12px;border:1px solid #ffffff12;border-radius:16px;background:#151925;padding:13px 15px}.historyhead{display:flex;justify-content:space-between;align-items:center;color:#cfd3df;font-size:12px;font-weight:700;letter-spacing:.08em}.historyhead button{background:transparent;color:var(--muted);font-size:11px}.historylist{margin-top:8px;display:grid;gap:5px}.historyrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0;color:var(--muted);font-size:12px;cursor:pointer}.historyrow:hover{color:var(--text)}.historyrow strong{color:var(--text);font-weight:600}.empty{font-size:12px;color:#70788d;padding:5px 0}
+@media(max-width:420px){body{padding:14px}.calculator{padding:14px;border-radius:21px}.grid{gap:6px}.key{height:47px;border-radius:11px}.display{height:120px}.tag{display:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="brand"><div class="logo"><span class="mark">√</span><span>N O V A</span></div><span class="tag">SCIENTIFIC CALCULATOR</span></header>
+  <section class="calculator" aria-label="Scientific calculator">
+    <div class="topline"><div class="mode" role="group" aria-label="Angle mode"><button id="deg" class="active" aria-pressed="true">DEG</button><button id="rad" aria-pressed="false">RAD</button></div><button class="iconbtn" id="copy" title="Copy result" aria-label="Copy result">▢</button></div>
+    <div class="display" aria-live="polite"><div class="expression" id="expression">Ready when you are</div><div class="result" id="result">0</div></div>
+    <div class="grid" id="keys">
+      <button class="key fn" data-insert="sin(">sin</button><button class="key fn" data-insert="cos(">cos</button><button class="key fn" data-insert="tan(">tan</button><button class="key fn" data-insert="log(">log</button><button class="key fn" data-insert="ln(">ln</button>
+      <button class="key fn" data-insert="asin(">sin⁻¹</button><button class="key fn" data-insert="acos(">cos⁻¹</button><button class="key fn" data-insert="atan(">tan⁻¹</button><button class="key fn" data-insert="√(">√</button><button class="key fn" data-insert="^2">x²</button>
+      <button class="key utility" data-insert="π">π</button><button class="key utility" data-insert="e">e</button><button class="key utility" data-insert="(">(</button><button class="key utility" data-insert=")">)</button><button class="key clear" data-action="back">DEL</button>
+      <button class="key clear" data-action="clear">AC</button><button class="key op" data-insert="÷">÷</button><button class="key op" data-insert="×">×</button><button class="key op" data-insert="^">xʸ</button><button class="key op" data-insert="!">n!</button>
+      <button class="key" data-insert="7">7</button><button class="key" data-insert="8">8</button><button class="key" data-insert="9">9</button><button class="key op" data-insert="−">−</button><button class="key utility" data-insert="Ans">Ans</button>
+      <button class="key" data-insert="4">4</button><button class="key" data-insert="5">5</button><button class="key" data-insert="6">6</button><button class="key op" data-insert="+">+</button><button class="key utility" data-insert="%">%</button>
+      <button class="key" data-insert="1">1</button><button class="key" data-insert="2">2</button><button class="key" data-insert="3">3</button><button class="key" data-insert=".">.</button><button class="key equals" data-action="equals">=</button>
+      <button class="key zero" data-insert="0">0</button><button class="key" data-insert="00">00</button><button class="key" data-insert="×10^">×10ˣ</button>
+    </div>
+  </section>
+  <section class="history"><div class="historyhead"><span>RECENT</span><button id="clearHistory">Clear history</button></div><div class="historylist" id="history"><div class="empty">Your calculations will appear here.</div></div></section>
+  <footer class="footer"><span>Made for curious minds</span><span class="hint"><kbd>Enter</kbd> calculate &nbsp; <kbd>Esc</kbd> clear</span></footer>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), exprEl=$('#expression'), resultEl=$('#result'), historyEl=$('#history');
+let expr='', answer=0, degrees=true, justSolved=false, history=[];
+function show(){exprEl.textContent=expr||'Ready when you are';resultEl.classList.remove('error');if(!expr){resultEl.textContent='0';return}try{const v=calculate(expr);resultEl.textContent=format(v)}catch(e){resultEl.textContent='…'}}
+function format(n){if(!Number.isFinite(n))return 'Error';if(Math.abs(n)<1e-12)n=0;return Number(n.toPrecision(12)).toLocaleString('en-US',{maximumFractionDigits:10,useGrouping:false})}
+function tokenize(s){s=s.replace(/×10\^/g,'e').replace(/[×]/g,'*').replace(/[÷]/g,'/').replace(/[−]/g,'-').replace(/√/g,'sqrt');const re=/\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:([eE][+-]?\d+))?|([A-Za-z]+)|([π])|(.) )/gy; // tokenization is handled below
+const tokens=[];let i=0;while(i<s.length){if(/\s/.test(s[i])){i++;continue}const rest=s.slice(i),num=rest.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);if(num){tokens.push({t:'num',v:Number(num[0])});i+=num[0].length;continue}const id=rest.match(/^[A-Za-z]+/);if(id){tokens.push({t:'id',v:id[0]});i+=id[0].length;continue}if(s[i]==='π'){tokens.push({t:'id',v:'pi'});i++;continue}if('+-*/^!%()'.includes(s[i])){tokens.push({t:s[i],v:s[i]});i++;continue}throw Error('Invalid input')}return tokens}
+function calculate(input){const t=tokenize(input);let p=0;const peek=()=>t[p],eat=x=>{if(peek()?.t===x){p++;return true}return false};
+function primary(){let x;if(eat('+'))return primary();if(eat('-'))return -primary();if(eat('(')){x=add();if(!eat(')'))throw Error('Missing )');return x}const z=peek();if(!z)throw Error('Incomplete');if(z.t==='num'){p++;x=z.v}else if(z.t==='id'){p++;if(['pi','e','Ans'].includes(z.v)){x=z.v==='pi'?Math.PI:z.v==='e'?Math.E:answer}else if(eat('(')){const a=add();if(!eat(')'))throw Error('Missing )');x=fn(z.v,a)}else throw Error('Unknown function');}else throw Error('Expected value');return x}
+function postfix(){let x=primary();while(peek()&&(peek().t==='!'||peek().t==='%')){const op=t[p++].t;if(op==='!'){if(x<0||x>170||!Number.isInteger(x))throw Error('Factorial needs a whole number 0–170');let a=1;for(let k=2;k<=x;k++)a*=k;x=a}else x/=100}return x}
+function power(){let x=postfix();if(eat('^'))x=Math.pow(x,unary());return x}
+function unary(){return power()}
+function mul(){let x=unary();while(peek()&&['*','/'].includes(peek().t)){const op=t[p++].t,y=unary();x=op==='*'?x*y:x/y}return x}
+function add(){let x=mul();while(peek()&&['+','-'].includes(peek().t)){const op=t[p++].t,y=mul();x=op==='+'?x+y:x-y}return x}
+const val=add();if(p<t.length)throw Error('Unexpected input');if(!Number.isFinite(val))throw Error('Math error');return val}
+function fn(name,x){const a=degrees?x*Math.PI/180:x;switch(name){case'sin':return Math.sin(a);case'cos':return Math.cos(a);case'tan':return Math.tan(a);case'asin':return outAngle(Math.asin(x));case'acos':return outAngle(Math.acos(x));case'atan':return outAngle(Math.atan(x));case'log':return Math.log10(x);case'ln':return Math.log(x);case'sqrt':return Math.sqrt(x);default:throw Error('Unknown function')}}
+function outAngle(x){return degrees?x*180/Math.PI:x}
+function insert(v){if(justSolved&&!/^[+−×÷^!%)]/.test(v))expr='';justSolved=false;if(v==='×10^')expr+='e';else expr+=v;show()}
+function solve(){if(!expr)return;try{const value=calculate(expr);answer=value;history.unshift({e:expr,r:format(value)});history=history.slice(0,5);renderHistory();exprEl.textContent=expr;resultEl.textContent=format(value);justSolved=true}catch(e){resultEl.textContent=e.message||'Check expression';resultEl.classList.add('error')}}
+function renderHistory(){historyEl.innerHTML=history.length?history.map((h,i)=>'<div class="historyrow" data-index="'+i+'"><span>'+escapeHtml(h.e)+'</span><strong>'+escapeHtml(h.r)+'</strong></div>').join(''):'<div class="empty">Your calculations will appear here.</div>'}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.action==='clear'){expr='';justSolved=false;show()}else if(b.dataset.action==='back'){expr=expr.slice(0,-1);justSolved=false;show()}else if(b.dataset.action==='equals')solve();else insert(b.dataset.insert)});
+$('#deg').onclick=()=>{degrees=true;$('#deg').classList.add('active');$('#rad').classList.remove('active');$('#deg').setAttribute('aria-pressed','true');$('#rad').setAttribute('aria-pressed','false');show()};
+$('#rad').onclick=()=>{degrees=false;$('#rad').classList.add('active');$('#deg').classList.remove('active');$('#rad').setAttribute('aria-pressed','true');$('#deg').setAttribute('aria-pressed','false');show()};
+$('#clearHistory').onclick=()=>{history=[];renderHistory()};historyEl.onclick=e=>{const row=e.target.closest('[data-index]');if(row){expr=history[+row.dataset.index].e;justSolved=false;show()}};
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(resultEl.textContent);$('#copy').textContent='✓';setTimeout(()=>$('#copy').textContent='▢',900)}catch{}};
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Enter'||e.key==='='){e.preventDefault();solve()}else if(e.key==='Escape'){expr='';justSolved=false;show()}else if(e.key==='Backspace'){expr=expr.slice(0,-1);justSolved=false;show()}else if(/^[0-9.]$/.test(e.key))insert(e.key);else if('+-*/^()%'.includes(e.key))insert(({ '*':'×','/':'÷','-':'−'}[e.key]||e.key));else if(e.key==='('||e.key===')')insert(e.key)});
+show();
+})();
+</script>
+</body></html>
